@@ -117,6 +117,7 @@
       </div>
 
       <button class="config-boton" id="config-musica">Desactivar música</button>
+      <button class="config-boton config-boton-peligro" id="config-reiniciar">Empezar de nuevo</button>
 
       <p class="config-creditos">Música: «Spring Colors», de Takeshi Abo.</p>
     </div>
@@ -200,6 +201,23 @@
   <section class="portada" id="portada">
     <img class="portada-logo" src="assets/logo-bichi.png" alt="BICHI: Invisibles en la ciudad">
     <button class="btn-play" id="btn-jugar" aria-label="Jugar"></button>
+    <!-- Lleva a la encuesta de la demo (el enlace se pone en script.js, en ENCUESTA_URL) -->
+    <button class="btn-experiencia" id="btn-experiencia" type="button" hidden>Tu experiencia</button>
+    <p class="experiencia-aviso" id="experiencia-aviso" role="status" hidden>La encuesta estará disponible muy pronto.</p>
+  </section>
+
+  <!-- Mensaje final de la demo (aparece 10 segundos después de que la araña tigre se presenta) -->
+  <section class="fin-demo" id="fin-demo" role="dialog" aria-modal="true" aria-labelledby="fin-demo-titulo" hidden>
+    <div class="fin-demo-panel">
+      <h2 class="fin-demo-titulo" id="fin-demo-titulo">¡Gracias por jugar!</h2>
+      <p>¡Gracias por jugar <strong>BICHI: Invisibles en la ciudad</strong> DEMO! Agradecemos tu tiempo y esperamos que disfrutaras descubriendo insectos nuevos.</p>
+      <p>Ahora, cuando salgas a la calle, ¡esperamos que logres ver a los insectos que te rodean!</p>
+      <p>Por ahora esta aventura termina aquí, pero no es un adiós, ¡es un hasta pronto!</p>
+      <div class="fin-demo-botones">
+        <button class="fin-demo-boton" id="fin-demo-seguir" type="button">Seguir</button>
+        <button class="fin-demo-boton secundario" id="fin-demo-reiniciar" type="button">Reiniciar</button>
+      </div>
+    </div>
   </section>
 
   <!-- Pantalla de niveles -->
@@ -274,6 +292,10 @@
            <!-- Fondo: el balcón limpio queda debajo y la suciedad se dibuja encima para poder borrarla -->
       <div class="escena-fondo" id="escena-fondo">
         <img class="fondo-limpio" src="assets/escenarios/balcon-limpio.png" alt="">
+        <!-- Parche que tapa la regadera del mesón una vez que el jugador la toma -->
+        <img class="parche-sin-regadera" id="parche-sin-regadera" src="assets/escenarios/parche-sin-regadera.png" alt="" hidden>
+        <!-- Telaraña de la araña tigre (esquina superior derecha): detrás de las plantas -->
+        <img class="arana-telarana" id="arana-telarana" src="assets/arana/arana-telarana.png" alt="" hidden draggable="false">
         <canvas class="fondo-sucio" id="fondo-sucio" role="img" aria-label="Balcón en mal estado, con telarañas y macetas rotas"></canvas>
 
         <!-- Macetas como objetos aparte (van dentro del fondo para desenfocarse junto con él): tiradas al empezar; al limpiar se les hace clic y se enderezan -->
@@ -330,6 +352,23 @@
           <div class="vuelo-voltea" id="chinita-voltea">
             <img src="assets/chinita/chinita-vuelo.png" alt="" draggable="false">
           </div>
+        </button>
+      </div>
+
+      <!-- Pulgón verde volando: aparece cuando se planta la cuarta planta y se le puede hacer clic -->
+      <div class="pololo-vuelo abejorro-vuelo pulgon-vuelo" id="pulgon-vuelo" hidden>
+        <button class="abejorro-boton" id="pulgon-boton" type="button" data-sin-clic aria-label="Pulgón verde: haz clic para saludarlo">
+          <div class="vuelo-voltea" id="pulgon-voltea">
+            <img src="assets/pulgon/pulgon-vuelo.png" alt="" draggable="false">
+          </div>
+        </button>
+      </div>
+
+      <!-- Araña tigre: baja de un hilo cuando todas las macetas tienen planta y teje su telaraña en la esquina superior derecha -->
+      <div class="arana-hilo" id="arana-hilo" hidden></div>
+      <div class="pololo-vuelo abejorro-vuelo arana-vuelo" id="arana-vuelo" hidden>
+        <button class="abejorro-boton" id="arana-boton" type="button" data-sin-clic aria-label="Araña tigre: haz clic para saludarla">
+          <div class="arana-gira" id="arana-gira"></div>
         </button>
       </div>
 

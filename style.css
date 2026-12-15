@@ -388,6 +388,7 @@ button.nivel:focus-visible:not(:disabled) {
 
 .escena-fondo {
   position: absolute;
+  isolation: isolate;   /* lo de adentro (macetas, plantas) nunca queda por encima de los insectos */
   inset: 0;
   width: 100%;
   height: 100%;
@@ -3389,7 +3390,7 @@ button.nivel:focus-visible:not(:disabled) {
   --origen-ala-izq: 36% 40%;
   --origen-ala-der: 64% 40%;
 }
-.guia-capas:not(.capas-abejorro):not(.capas-chinita) .ala { z-index: 3; }
+.guia-capas:not(.capas-abejorro):not(.capas-chinita):not(.capas-pulgon) .ala { z-index: 3; }
 .capas-chinita .elitro { z-index: 0; }
 .capas-chinita .ala { z-index: 1; }
 .capas-chinita .pololo-cuerpo { z-index: 3; }
@@ -3419,6 +3420,48 @@ button.nivel:focus-visible:not(:disabled) {
   #chinita-vuelo.apretado .vuelo-voltea, #chinita-vuelo.apretado .vuelo-frente { animation: none; }
 }
 
+
+/* ============ AJUSTES v18: pulgón verde ============ */
+/* Vuela como el abejorro, pero es más pequeño */
+.pulgon-vuelo { width: 5.2cqw; }   /* el más pequeño de los cuatro (el pololo mide 6.5) */
+.pulgon-vuelo .vuelo-frente { width: 5.6cqw; aspect-ratio: 815 / 528; }
+.pulgon-vuelo.clicable { pointer-events: auto; }
+.pulgon-vuelo.clicable .abejorro-boton { cursor: pointer; pointer-events: auto; }
+.pulgon-vuelo.clicable .abejorro-boton:hover img { filter: drop-shadow(0 0 0.7cqw var(--jasmine)) drop-shadow(0 0 0.7cqw var(--jasmine)); }
+.pulgon-vuelo.sin-fade { transition: none; }
+
+/* Pulgón de frente (globo de diálogo, parada en vuelo y carnet): alas aleteando atrás y cuerpo adelante */
+.capas-pulgon {
+  --origen-ala-izq: 39.9% 49%;
+  --origen-ala-der: 60% 50%;
+}
+.capas-pulgon .ala { z-index: 1; }
+.capas-pulgon .pololo-cuerpo { z-index: 3; }
+.capas-pulgon .ala-izq { animation-name: aletear-izq-pulgon; }
+.capas-pulgon .ala-der { animation-name: aletear-der-pulgon; }
+@keyframes aletear-izq-pulgon { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
+@keyframes aletear-der-pulgon { from { transform: rotate(11deg); } to { transform: rotate(-11deg); } }
+.guia.es-pulgon .guia-flota { height: 34%; right: 5cqw; bottom: 6cqw; }
+.ficha-dibujo .guia-capas.capas-pulgon {
+  height: auto;
+  width: 100%;
+  aspect-ratio: 815 / 528;
+  margin: auto;
+}
+.ficha-dibujo .guia-flota:has(.capas-pulgon) { display: flex; align-items: center; }
+.ficha-dibujo .capas-pulgon .pololo-cuerpo { width: 100%; height: 100%; object-fit: fill; }
+.vuelo-frente .guia-capas.capas-pulgon { --origen-ala-izq: 39.9% 49%; --origen-ala-der: 60% 50%; }
+
+/* Pulgón libre: se le puede hacer clic para apretarlo */
+#pulgon-vuelo.apretable .abejorro-boton { pointer-events: auto; cursor: pointer; }
+#pulgon-vuelo.apretable .abejorro-boton:hover img { filter: none; }
+#pulgon-vuelo.apretado .vuelo-voltea { animation: apretar 0.4s ease-out; }
+#pulgon-vuelo.apretado .vuelo-frente { animation: apretar-frente 0.4s ease-out; }
+#pulgon-vuelo.apretable .vuelo-frente { pointer-events: auto; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+  #pulgon-vuelo.apretado .vuelo-voltea, #pulgon-vuelo.apretado .vuelo-frente { animation: none; }
+}
+
 /* Fuente de los datos del carnet, en letra pequeña abajo */
 .ficha-fuente {
   position: absolute;
@@ -3436,3 +3479,242 @@ button.nivel:focus-visible:not(:disabled) {
 .ficha.con-fuente { padding-bottom: 4cqw; }
 
 .campo-fila-2 { grid-template-columns: 1.6fr 1fr; }
+
+/* ============ AJUSTES v19: botones con dibujo ============ */
+/* El dibujo dentro de un botón no se puede arrastrar ni recibe el mouse: el clic y el cursor los maneja el botón */
+button img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Nota aclaratoria del carnet (antes de la descripción) */
+.campo-nota {
+  font-size: max(12px, 1.45cqw);
+  line-height: 1.3;
+  font-style: italic;
+  color: var(--coffee-bean);
+}
+.campo-nota-fuente {
+  font-size: 0.78em;
+  font-style: normal;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+
+/* Saltito de susto del pulgón cuando empieza a escapar de la chinita */
+#pulgon-boton.susto { animation: pulgon-susto 0.5s ease-out; }
+@keyframes pulgon-susto {
+  0%   { transform: scale(1) translateY(0); }
+  30%  { transform: scale(1.35) translateY(-30%); }
+  60%  { transform: scale(0.9) translateY(5%); }
+  100% { transform: scale(1) translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pulgon-boton.susto { animation: none; }
+}
+
+/* Botón "Empezar de nuevo" (Configuración) */
+.config-boton-peligro { margin-top: 0.6em; background: var(--parchment); color: var(--coffee-bean); border: 0.2em solid var(--coffee-bean); }
+.config-boton-peligro:hover { background: var(--jasmine); }
+
+/* Panel del modo de pruebas (?dev): solo para quien programa */
+.panel-dev {
+  position: fixed; right: 8px; bottom: 8px; z-index: 99999;
+  display: flex; flex-direction: column; gap: 4px; padding: 8px;
+  background: rgba(45, 49, 46, 0.92); color: #fff; border-radius: 10px;
+  font: 600 12px/1.2 "Nunito", sans-serif;
+}
+.panel-dev button { font: inherit; padding: 5px 8px; border: 0; border-radius: 6px; cursor: pointer; background: var(--jasmine); color: var(--gunmetal); }
+.panel-dev button:hover { background: var(--muted-olive); }
+
+/* Al tomar la regadera, el mesón queda vacío (el parche calza con el fondo: 1672 x 941 px) */
+.parche-sin-regadera {
+  position: absolute;
+  left: 89.713cqw;
+  top: 11.962cqw;
+  width: 10.287cqw;
+  height: auto;
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.parche-sin-regadera.visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .parche-sin-regadera { transition: none; } }
+
+/* ---- Detalles v20 ---- */
+/* Burbujas de la barra de limpieza: ahora la imagen es horizontal */
+.limpieza-burbujas { width: 4.6cqw; }
+
+/* Tienda: el título y la X de cerrar se quedan arriba al bajar por los productos */
+.tienda-cabecera {
+  position: sticky;
+  top: -1.2cqw;
+  z-index: 3;
+  margin: -1.2cqw -1.5cqw 0;
+  padding: 1.2cqw 1.5cqw 0.5cqw;
+  background: #F8F2EA;
+}
+
+
+/* ============ ARAÑA TIGRE ============ */
+.arana-vuelo { width: 6cqw; aspect-ratio: 615 / 800; }
+.arana-vuelo.clicable { pointer-events: auto; }
+.arana-vuelo.clicable .abejorro-boton { cursor: pointer; pointer-events: auto; }
+.arana-vuelo .abejorro-boton { height: 100%; }
+.arana-vuelo.sin-fade { transition: none; }
+.arana-gira { position: relative; width: 100%; aspect-ratio: 615 / 800; }
+.arana-gira .guia-capas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#arana-vuelo.apretado .arana-gira { animation: apretar 0.4s ease-out; }
+
+/* Hilo del que cuelga al bajar */
+.arana-hilo {
+  position: absolute;
+  top: 0;
+  width: 0.16cqw;
+  margin-left: -0.08cqw;
+  background: rgba(252, 250, 244, 0.95);
+  box-shadow: 0 0 0.25cqw rgba(60, 45, 30, 0.55);
+  pointer-events: none;
+}
+
+/* Telaraña (esquina superior derecha): aparece como un círculo que crece desde donde se juntan los hilos */
+.arana-telarana {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 30cqw;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  --r: 0;
+  -webkit-mask-image: radial-gradient(circle at 80.2% 22.9%, #000 calc(var(--r) * 1cqw), transparent calc(var(--r) * 1cqw + 4cqw));
+  mask-image: radial-gradient(circle at 80.2% 22.9%, #000 calc(var(--r) * 1cqw), transparent calc(var(--r) * 1cqw + 4cqw));
+  filter: drop-shadow(0 0 0.15cqw rgba(80, 60, 40, 0.6));
+}
+
+/* Patitas: cada una gira un poquito desde donde se une al cuerpo; las de un grupo van al revés del otro */
+.capas-arana { --amp: 3deg; --vel-patas: 1.8s; }
+.capas-arana .pata {
+  z-index: 1;
+  animation: pata-a var(--vel-patas) ease-in-out infinite alternate;
+}
+.capas-arana .pata-izq { transform-origin: 38.2% 52.7%; }
+.capas-arana .pata-der { transform-origin: 63.5% 53.2%; }
+.capas-arana .pata-b { animation-name: pata-b; }
+.capas-arana .pololo-cuerpo { z-index: 3; }
+.capas-arana .parpados { z-index: 4; }
+@keyframes pata-a { from { transform: rotate(calc(var(--amp) * -1)); } to { transform: rotate(var(--amp)); } }
+@keyframes pata-b { from { transform: rotate(var(--amp)); } to { transform: rotate(calc(var(--amp) * -1)); } }
+.arana-vuelo.caminando .capas-arana { --amp: 7deg; --vel-patas: 0.42s; }
+@media (prefers-reduced-motion: reduce) {
+  .capas-arana .pata { animation: none; }
+}
+
+/* En el globo de diálogo y en el carnet */
+.guia.es-arana .guia-flota { height: 48%; right: 6cqw; bottom: 2cqw; }
+.ficha-dibujo .guia-capas.capas-arana { height: 100%; width: auto; aspect-ratio: 615 / 800; margin: 0 auto; }
+.ficha-dibujo .guia-flota:has(.capas-arana) { display: flex; justify-content: center; }
+.ficha-dibujo .capas-arana .pololo-cuerpo { width: 100%; height: 100%; object-fit: fill; }
+
+/* La araña colgada espera el clic: brilla un poquito */
+.arana-vuelo.pide-clic .arana-gira { animation: arana-pide 1.6s ease-in-out infinite; }
+@keyframes arana-pide { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 0.6cqw rgba(255, 244, 190, 0.95)); } }
+
+/* Zona de clic más grande que la araña (sus patas son finitas y costaba acertarle) */
+.arana-vuelo .abejorro-boton { position: relative; }
+.arana-vuelo.clicable .abejorro-boton::after { content: ""; position: absolute; inset: -2.5cqw -3cqw; }
+
+/* En grande, la araña lleva su hilo blanco colgando desde arriba de la pantalla */
+.guia.es-arana .guia-capas.capas-arana::before {
+  content: "";
+  position: absolute;
+  left: 51.5%;
+  bottom: 71.5%;
+  height: 120vh;
+  width: 0.3cqw;
+  margin-left: -0.15cqw;
+  background: rgba(252, 250, 244, 0.95);
+  box-shadow: 0 0 0.4cqw rgba(60, 45, 30, 0.55);
+  z-index: 0;
+  pointer-events: none;
+}
+
+
+/* ============ BOTÓN "TU EXPERIENCIA" (portada) Y MENSAJE FINAL DE LA DEMO ============ */
+.btn-experiencia {
+  margin-top: -12px;
+  padding: 10px 26px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--olive-leaf);
+  background: var(--jasmine);
+  border: 3px solid var(--coffee-bean);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.btn-experiencia[hidden] { display: none; }
+.btn-experiencia:hover { background: #F8DE92; }
+.btn-experiencia:focus-visible { outline: 4px solid var(--olive-leaf); outline-offset: 3px; }
+.experiencia-aviso { margin: -24px 0 0; color: var(--coffee-bean); font-weight: 700; }
+
+.fin-demo {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(45, 49, 46, 0.6);
+  animation: fin-demo-entra 0.6s ease-out;
+}
+@keyframes fin-demo-entra { from { opacity: 0; } to { opacity: 1; } }
+.fin-demo-panel {
+  width: min(92vw, 620px);
+  max-height: 92vh;
+  overflow: auto;
+  padding: 28px clamp(18px, 4vw, 36px);
+  background: var(--parchment);
+  border: 4px solid var(--coffee-bean);
+  border-radius: 24px;
+  text-align: center;
+  color: var(--gunmetal);
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  line-height: 1.5;
+}
+.fin-demo-titulo {
+  margin: 0 0 12px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  color: var(--olive-leaf);
+}
+.fin-demo-panel p { margin: 0 0 12px; }
+.fin-demo-botones { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+.fin-demo-boton {
+  min-width: 140px;
+  padding: 12px 28px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--parchment);
+  background: var(--olive-leaf);
+  border: 3px solid var(--coffee-bean);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.fin-demo-boton:hover { background: var(--muted-olive); color: var(--gunmetal); }
+.fin-demo-boton.secundario { color: var(--coffee-bean); background: var(--jasmine); }
+.fin-demo-boton.secundario:hover { background: #F8DE92; }
+.fin-demo-boton:focus-visible { outline: 4px solid var(--jasmine); outline-offset: 3px; }
+
+/* Sin borde amarillo de "enfocado" alrededor de la araña (el brillo es solo mientras espera su primer clic) */
+.arana-vuelo .abejorro-boton:focus,
+.arana-vuelo .abejorro-boton:focus-visible { outline: none; }
+.arana-vuelo:not(.pide-clic) .arana-gira { animation: none; filter: none; }
+#arana-vuelo.apretado .arana-gira { animation: apretar 0.4s ease-out !important; }
+
+/* Al pasar el cursor, la araña solo brilla mientras espera su primer clic; después ya no */
+.arana-vuelo:not(.pide-clic).clicable .abejorro-boton:hover img { filter: none; }
