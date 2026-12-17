@@ -4446,10 +4446,14 @@ function iniciarEventoArana() {
 }
 
 // ¿Están TODOS los lugares de macetas ocupados (con tierra) y todas las plantas ya crecidas al máximo?
+// Una planta cuenta si está en su etapa grande o si YA llegó a florecer (aunque después se haya secado,
+// porque ya alcanzó su máximo). Así la araña no se queda sin salir porque una flor se marchitó antes.
 const TOTAL_LUGARES_MACETAS = 2 + LUGARES_MACETAS.length;   // las 2 del tutorial + los lugares nuevos
+function plantaCrecidaAlMaximo(m) {
+  return !m.sinTierra && Boolean(m.especie) && (m.etapa === "grande" || m.terminada === true);
+}
 function todasLasPlantasCrecidas() {
-  return MACETAS.length >= TOTAL_LUGARES_MACETAS &&
-    MACETAS.every((m) => !m.sinTierra && m.especie && m.etapa === "grande");
+  return MACETAS.length >= TOTAL_LUGARES_MACETAS && MACETAS.every(plantaCrecidaAlMaximo);
 }
 
 function revisarEventoArana() {
@@ -4458,9 +4462,33 @@ function revisarEventoArana() {
   aranaProgramada = true;
   setTimeout(() => {
     aranaProgramada = false;
-    if (todasLasPlantasCrecidas()) iniciarEventoArana();   // por si alguna se secó mientras tanto
+    // Si algo cambió en estos segundos, el vigilante de abajo vuelve a revisar solo
+    if (todasLasPlantasCrecidas()) iniciarEventoArana();
   }, ARANA.esperaTrasPlantar * 1000);
 }
+
+// Vigilante: revisa cada 2 segundos si ya corresponde que baje la araña (solo mientras se juega).
+// Es la red de seguridad: aunque se escape un aviso (regar una flor seca, guardar y volver, etc.),
+// la araña siempre termina saliendo cuando todas las macetas están plantadas y crecidas.
+setInterval(() => {
+  if (document.getElementById("partida").hidden) return;
+  revisarEventoArana();
+}, 2000);
+
+// ---------- Tecla B: regala 100 BichiPesos (para comprar y avanzar más rápido) ----------
+// Funciona solo mientras se juega y cuando el tutorial ya terminó. Para quitarla, borra este bloque.
+const BP_TECLA_B = 100;
+document.addEventListener("keydown", (evento) => {
+  if (evento.key.toLowerCase() !== "b" || evento.repeat) return;
+  if (evento.ctrlKey || evento.altKey || evento.metaKey) return;
+  const escribiendo = evento.target && /^(INPUT|TEXTAREA|SELECT)$/.test(evento.target.tagName);
+  if (escribiendo) return;
+  if (document.getElementById("partida").hidden || !estado.tutorialTerminado) return;
+  estado.monedas += BP_TECLA_B;
+  mostrarMonedas();
+  animarSaldo(BP_TECLA_B);
+  guardarPartida();
+});
 
 // Al continuar una partida: la araña ya era amiga y sigue colgada con su telaraña
 function restaurarArana() {
